@@ -10,7 +10,7 @@ import {audio} from './audio.js';
 import {TopView,speedChart,angleChart} from './chart.js';
 import {onCoach,describe,ask,lost} from './coach.js';
 const $=s=>document.querySelector(s),ui=$('#ui'),hud=$('#hud'),TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
-const KEY='racekyoshu1',S=Object.assign({les:{},help:1,cam:0,vol:.9,q:0,ped:0,cue:1,st:0,hard:0,reco:null},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
+const KEY='racekyoshu1',S=Object.assign({les:{},help:1,cam:0,vol:.9,q:0,cue:1,st:0,hard:0,reco:null},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};audio.vol=S.vol;
 const L_=id=>LESSONS.find(l=>l.id===id),rec=id=>S.les[id]=S.les[id]||{n:0};
 // ---- 描画 ----
@@ -30,9 +30,9 @@ addEventListener('keyup',e=>{inp.key[e.code]=0});addEventListener('blur',()=>{in
   addEventListener('pointerdown',e=>{if(mode!=='run'||paused||id!==null||e.target.closest('button,#ui>*')||e.clientX>W*.5)return;id=e.pointerId;ox=e.clientX;pad.classList.add('on')});
   addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const r=rad()*stc().rad;let d=e.clientX-ox;if(Math.abs(d)>r*1.12){ox=e.clientX-Math.sign(d)*r*1.12;d=Math.sign(d)*r*1.12}const v=clamp(d/r,-1,1);inp.pad=Math.sign(v)*Math.abs(v)**1.2;knob.style.transform=`translateX(${v*pad.clientWidth*.30}px)`});
   const up=e=>{if(e.pointerId===id){id=null;inp.pad=0;knob.style.transform='';pad.classList.remove('on')}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
-  // ペダル: 指の高さで踏む量がかわる。親指をすべらせて踏みかえられる
+  // ペダル: 押すか、はなすかだけ。親指をすべらせて踏みかえられる
   const B=[[$('#pdB'),'b'],[$('#pdA'),'a']],P=new Map();const show=()=>{for(const [el,k] of B){let v=0;for(const q of P.values())if(q.k===k)v=Math.max(v,q.v);inp[k]=v;el.classList.toggle('on',v>0);el.firstElementChild.style.height=v*100+'%'}};
-  const hit=e=>{let best=null,bd=1e9;for(const [el,k] of B){const r=el.getBoundingClientRect(),d=Math.abs(e.clientX-r.x-r.width/2);if(d<bd){bd=d;const u=(r.bottom-e.clientY)/r.height;best={k,v:S.ped?1:clamp(.28+(u-.10)/.50*.72,.28,1)}}}return best};
+  const hit=e=>{let best=null,bd=1e9;for(const [el,k] of B){const r=el.getBoundingClientRect(),d=Math.abs(e.clientX-r.x-r.width/2);if(d<bd){bd=d;best={k,v:1}}}return best};
   $('#ped').addEventListener('pointerdown',e=>{e.preventDefault();P.set(e.pointerId,hit(e));show()});addEventListener('pointermove',e=>{if(P.has(e.pointerId)){P.set(e.pointerId,hit(e));show()}});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(P.delete(e.pointerId))show()});
   {const d=$('#pdD'),D=new Set(),sh=()=>{inp.d=D.size>0;d.classList.toggle('on',inp.d)};d.addEventListener('pointerdown',e=>{e.preventDefault();D.add(e.pointerId);sh()});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(D.delete(e.pointerId))sh()});inp.relD=()=>{D.clear();sh()}}
   inp.release=()=>{inp.relD();P.clear();show();inp.key={};id=null;inp.pad=0;knob.style.transform='';pad.classList.remove('on')};
@@ -60,9 +60,9 @@ const cueEl=$('#cue');let cueT=0,msgT=0;function cue(t,c,s=.85){cueEl.textConten
 function start(L,o={}){soundOff();ui.innerHTML='';paused=false;hud.hidden=false;const sp=span(trk,L),ref=refOf(L);mode='run';car.dm=L.drift?1:0;const mild=!S.hard,kart=mild&&!!L.drift&&!o.demo;car.rail=o.demo?0:mild?4:L.drift?((o.guide??1)?3:.8):0;run={mild,kart,press:null,rel:null,L,sp,ref,guide:o.guide??1,demo:!!o.demo,st:o.demo?'run':'ready',rc:new Recorder(),end:0,cues:[],rt:0,armed:0};
   car.reset(sp.a,trk.lineAt(sp.a),L.v0);car.rpm=.6;cs.init=1;world.clearFx();const useHelp=mild||S.help&&['lift','brake','slow'].includes(L.id);help=run.demo||useHelp?newAI(L):null;if(kart)help=new DriftDriver(trk,L,'kart');$('#pdD').hidden=!kart;$('#pdD').classList.remove('on');angEl.hidden=!L.drift;
   if(run.demo){run.rp=ref;run.rt=0}
-  if(!L.drift&&(run.guide||run.demo))L.c.forEach((n,i)=>{const r=ref.m[i],b=r.sBr!==null?r.sBr:r.sLift;if(b!==null&&!run.cues.some(q=>Math.abs(q.s-b)<25&&!q.go))run.cues.push({s:b,t:r.sBr!==null?'ブレーキ':'はなす',k:0});if(r.sGo!==null&&!(L.id==='s'&&i===0)){if(r.sFull-r.sGo>9)run.cues.push({s:r.sGo,t:TOUCH&&!S.ped?'下から上へ じわっと':'じわっと踏む',go:1,k:0});run.cues.push({s:r.sFull,t:'全開',go:1,k:0})}});run.cues.sort((a,b)=>a.s-b.s);
+  if(!L.drift&&(run.guide||run.demo))L.c.forEach((n,i)=>{const r=ref.m[i],b=r.sBr!==null?r.sBr:r.sLift;if(b!==null&&!run.cues.some(q=>Math.abs(q.s-b)<25&&!q.go))run.cues.push({s:b,t:r.sBr!==null?'ブレーキ':'はなす',k:0});if(r.sGo!==null&&!(L.id==='s'&&i===0)){run.cues.push({s:r.sFull,t:'踏む！',go:1,k:0})}});run.cues.sort((a,b)=>a.s-b.s);
   if(L.gates){const r=ref.m[0],c=trk.corners.find(q=>q.n===L.c[0]);world.gates([[c.s0-14,'外'],[r.sApex,'内'],[c.s1+18,'外']])}else world.gates(null);
-  $('#hname').textContent=(run.demo?'お手本：':'')+L.name+(run.demo||L.free?'':run.guide?'（ガイドあり）':'（ガイドなし）');hud.classList.toggle('demo',run.demo);$('#pad').hidden=$('#ped').hidden=!TOUCH||kart;$('#ped').classList.toggle('lv',!S.ped);$('#bRe').textContent=run.demo?'自分で走る':'やりなおす';$('#delta').textContent='';cueEl.className='';$('#msg').classList.remove('on');inp.release();
+  $('#hname').textContent=(run.demo?'お手本：':'')+L.name+(run.demo||L.free?'':run.guide?'（ガイドあり）':'（ガイドなし）');hud.classList.toggle('demo',run.demo);$('#pad').hidden=$('#ped').hidden=!TOUCH||kart;$('#bRe').textContent=run.demo?'自分で走る':'やりなおす';$('#delta').textContent='';cueEl.className='';$('#msg').classList.remove('on');inp.release();
   if(kart)msg(TOUCH?'ドリフトのボタンを押すと、走り出します':'Shiftキーで走り出します',99);else if(!run.demo)msg(TOUCH?'アクセルを押すと、走り出します':'↑キーかアクセルで、走り出します',99);else msg('下のペダルの動きを見てください',2.6);last=performance.now();audio.resume()}
 function stepRun(dt){const r=run,c=car;
   if(r.st==='ready'){r.armed+=dt;const I=inp.ai?{th:1}:read();if(r.armed>.25&&(I.th>.05||r.kart&&I.drift)){r.st='run';msgT=.01;soundOn()}return}
@@ -91,8 +91,8 @@ function driftCue(r,c,dt){const C=trk.corners.find(q=>q.n===r.L.c[0]);if(r.kart)
   if(a>18)r.slid=(r.slid||0)+dt;
   if(p<C.s0+r.L.drv.in-18)return;if(p<C.s0+r.L.drv.in+8&&!r.slid){say('go',`${side}へ切って全開！`,'g',9);return}
   if(p>C.s1+10)return;const inner=-c.q.d*dir;
-  if(r.L.id==='d3'&&p>C.s1+r.L.drv.out-8&&a>12){say('ex','ゆるめて立て直す','r',3);return}
-  if(a>48)say('deep','少しゆるめる','r');
+  if(r.L.id==='d3'&&p>C.s1+r.L.drv.out-8&&a>12){say('ex','はなして立て直す','r',3);return}
+  if(a>48)say('deep','一瞬はなす','r');
   else if(a>16&&inner>3&&c.steer*-dir>.1)say('back','ハンドルを戻す','r');
   else if(a>16&&inner<-2.5)say('in',`${side}へ切る`,'g');
   else if(a<12&&c.th<.8&&p>C.s0&&p<C.s1-25)say('gas','踏む！','g')}
@@ -148,7 +148,7 @@ function tips(){const n=h(`<div class="sh"><header><button data-a="x">もどる<
   <div><h3>5. 手助けの設定は、使ってよい</h3><p>ABS（ブレーキの手助け）は入れたまま。トラクションコントロール（空転どめ）は中くらい。走行ラインの表示は、なれたら「ブレーキの所だけ」に減らすと、自分の目が育ちます。変速は自動で大丈夫です。</p></div>
   <div><h3>6. カートゲームのとき</h3><p>「手前で準備、内がわにつく、出口で加速」は同じです。ちがうのは、ブレーキの代わりにドリフトを使う所。カーブの少し手前で始めると、内がわにつけます。</p></div>
   <div><h3>この教習所の操作</h3><p>${TOUCH?'左がわを横になぞるとハンドル。右の2つがペダルで、指の位置が高いほど強く踏みます。':'←→でハンドル、↑でアクセル、↓かスペースでブレーキ。Rでやりなおし。'}ゲームのコントローラーをつなぐと、左スティック・右トリガー（アクセル）・左トリガー（ブレーキ）で、本番に近い練習ができます。</p></div></div></div></div>`);sheet(n);tap(n,'x',top,'back')}
-function settings(){const sg=(k,o)=>`<div class="sg" data-k="${k}">${o.map(([v,t])=>`<button data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div>`;const n=h(`<div class="sh"><header><button data-a="x">もどる</button>せってい</header><div class="bd"><div class="op"><b>むずかしさ</b>${sg('hard',[[0,'まろやか'],[1,'本格']])}<p>まろやかは、ゆっくり走り、ハンドルを自動で手伝います。ドリフトはボタン1つです。下の「ハンドルの手伝い」は本格のときの設定です。</p><b>カメラ</b>${sg('cam',[[0,'うしろ'],[1,'近め'],[2,'車の中']])}<b>ハンドルの効き</b>${sg('st',[[0,'ゆるやか'],[1,'ふつう'],[2,'クイック']])}<p>ゆるやかは、同じだけ指を動かしても小さく曲がります。ヘアピンは大きくなぞれば曲がれます。</p><b>ハンドルの手伝い</b>${sg('help',[[1,'あり'],[0,'なし']])}<p>教習1〜3だけ、ペダルに集中できるように手伝います。</p>${TOUCH?`<b>ペダル</b>${sg('ped',[[0,'高さで加減'],[1,'押すと全開']])}`:''}<b>合図の音</b>${sg('cue',[[1,'あり'],[0,'なし']])}<p>ガイドありのとき、「ピッ・ピッ・ピー」でブレーキの場所を知らせます。</p><b>音の大きさ</b><input type="range" min="0" max="1" step=".05" value="${S.vol}" aria-label="音の大きさ"><b>画質</b>${sg('q',[[0,'自動'],[1,'きれい'],[2,'軽い']])}<b>教習の記録</b><button class="bt w" data-a="del">記録を消す</button></div></div></div>`);sheet(n);tap(n,'x',top,'back');
+function settings(){const sg=(k,o)=>`<div class="sg" data-k="${k}">${o.map(([v,t])=>`<button data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div>`;const n=h(`<div class="sh"><header><button data-a="x">もどる</button>せってい</header><div class="bd"><div class="op"><b>むずかしさ</b>${sg('hard',[[0,'まろやか'],[1,'本格']])}<p>まろやかは、ゆっくり走り、ハンドルを自動で手伝います。ドリフトはボタン1つです。下の「ハンドルの手伝い」は本格のときの設定です。</p><b>カメラ</b>${sg('cam',[[0,'うしろ'],[1,'近め'],[2,'車の中']])}<b>ハンドルの効き</b>${sg('st',[[0,'ゆるやか'],[1,'ふつう'],[2,'クイック']])}<p>ゆるやかは、同じだけ指を動かしても小さく曲がります。ヘアピンは大きくなぞれば曲がれます。</p><b>ハンドルの手伝い</b>${sg('help',[[1,'あり'],[0,'なし']])}<p>教習1〜3だけ、ペダルに集中できるように手伝います。</p><b>合図の音</b>${sg('cue',[[1,'あり'],[0,'なし']])}<p>ガイドありのとき、「ピッ・ピッ・ピー」でブレーキの場所を知らせます。</p><b>音の大きさ</b><input type="range" min="0" max="1" step=".05" value="${S.vol}" aria-label="音の大きさ"><b>画質</b>${sg('q',[[0,'自動'],[1,'きれい'],[2,'軽い']])}<b>教習の記録</b><button class="bt w" data-a="del">記録を消す</button></div></div></div>`);sheet(n);tap(n,'x',top,'back');
   n.querySelectorAll('.sg button').forEach(b=>on(b,()=>{S[b.parentNode.dataset.k]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e===b));save();if(b.parentNode.dataset.k==='q'){scale=1;resize()}}));n.querySelector('input').addEventListener('input',e=>{S.vol=+e.target.value;audio.setVol(S.vol);save()});
   tap(n,'del',()=>{const d=h('<div class="di"><div><h2 class="t" style="margin:0">記録を全部消しますか？</h2><p>はんこと自己ベストが消えます。元に戻せません。</p><button class="bt r" data-a="y">消す</button><button class="bt w" data-a="n">やめる</button></div></div>');ui.append(d);tap(d,'n',()=>d.remove());tap(d,'y',()=>{S.les={};S.reco=null;save();top()})})}
 Object.assign(K,{start,top,intro,results,settings,tips,L_,refOf,badOf,simulate,vp,Driver,DriftDriver});
