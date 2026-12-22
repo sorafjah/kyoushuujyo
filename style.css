@@ -55,3 +55,10 @@ h2.t{font-size:clamp(20px,5.2vmin,29px);line-height:1.35;margin-bottom:8px}.td{l
 .ls .sec{margin:0;padding:12px 10px 4px;font-weight:700;border-top:2px solid currentColor}
 .ls .sec span{font-weight:400;font-size:12px;margin-left:8px;opacity:.7}
 @media (orientation:portrait){#ang{top:calc(env(safe-area-inset-top,0px) + 186px)}}
+
+#pdD{position:absolute;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:148px;height:148px;border-radius:50%;border:4px solid #fff;background:rgba(216,90,20,.85);color:#fff;font:700 24px/1.3 "BIZ UDPGothic",sans-serif;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pdD small{display:block;font-size:13px;font-weight:400}
+#pdD[hidden]{display:none}
+#pdD.on{background:#1e9e55;transform:scale(.94)}
+.sg.md{flex-basis:100%;max-width:280px;background:#fff;border-radius:10px;padding:4px}
+.sg.md button{color:#16211c}.sg.md button.on{color:#fff}

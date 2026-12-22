@@ -8,6 +8,9 @@ export class DriftDriver{
   think(c){const T=this.t,C=this.c,q=c.q,p=this.p,I=this.I,into=C.a>0?-1:1,dir=C.a>0?1:-1,v=Math.max(4,c.speed),s=c.prog,ang=slip(c)*dir;
     const La=p.la+p.lv*v,tg=T.at(q.s+La,clamp(T.lineAt(q.s+La)*p.lk,-T.hw+1.5,T.hw-1.5),this.tg=this.tg||{}),al=wrap(Math.atan2(tg.x-c.x,tg.z-c.z)-Math.atan2(c.vx+Math.sin(c.yaw)*3,c.vz+Math.cos(c.yaw)*3));
     const pre=s<C.s0+p.in,post=s>C.s1+p.out;I.br=0;
+    if(this.mode==='kart'){ // まろやか: ボタンを押している間だけ、ほどよい角度で流れる。はなすと自分で立て直す
+      const near=s>C.s0-45&&s<C.s1+60;if(!this.held||!near){this.on=0;if(Math.abs(ang)>8){I.st=clamp(al*p.ke,-.76,.76);I.th=.35}else{I.st=clamp(al*2.6,-.76,.76);I.th=v<p.vt?.7:.2;I.br=v>p.vt+2?.5:0}return I}
+      if(ang>14)this.on=1;if(!this.on){I.st=into*.76;I.th=1}else{I.st=clamp(al*p.ka-into*(ang-p.a)*p.kb,-.76,.76);I.th=clamp(p.th+(p.a-ang)*p.kt,p.lo,1)}return I}
     if(pre){I.st=clamp(al*2.2,-.76,.76);I.th=v<p.vt?.6:0;I.br=v>p.vt+1.5?clamp((v-p.vt)/6,.2,1):0}
     else if(this.mode==='grip'){I.st=clamp(al*2.6,-.76,.76);I.th=v<p.vt-2?.45:.15;I.br=v>p.vt?.4:0}
     else if(this.mode==='hold'){I.st=into*.76;I.th=1}
