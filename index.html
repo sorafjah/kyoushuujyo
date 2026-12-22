@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>レースゲーム教習所</title>
+<meta name="claude:search" content="レースゲームが苦手な人のための運転練習アプリ。アクセルをはなす、ブレーキ、外内外のライン、ヘアピン、S字、ドリフトを短い教習で練習し、走りのデータから直す所を1つずつ教える。Racing game driving school: short 3D lessons on braking, racing line and throttle, with telemetry feedback.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f5c46">
+<meta name="description" content="踏みっぱなし、卒業。短い教習で、レースゲームが上手くなる。">
+<meta property="og:title" content="レースゲーム教習所"><meta property="og:description" content="踏みっぱなし、卒業。短い教習で、レースゲームが上手くなる。"><meta property="og:type" content="website"><meta property="og:url" content="https://sorafjah.github.io/kyoushuujyo/"><meta property="og:image" content="https://sorafjah.github.io/kyoushuujyo/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/biz-udpgothic@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/biz-udpgothic@5.3.1/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/700.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden>
+  <div id="tl"><div id="hname"></div><div id="tm"><b id="time">0.0</b><span id="delta"></span></div></div>
+  <div id="tr"><button id="bRe">やりなおす</button><button id="bMe" aria-label="メニュー"><i></i><i></i><i></i></button></div>
+  <div id="cue"></div><div id="msg"></div>
+  <div id="cl"><div class="pb br"><i id="pB"></i></div><div id="spd"><b id="kmh">0</b><span>km/h</span><u id="gear">1</u></div><div class="pb ac"><i id="pA"></i></div><div id="wheel"><i></i></div></div>
+  <div id="pad"><div id="knob"></div><em>ハンドル</em></div>
+  <div id="ped"><button id="pdB"><i></i><span>ブレーキ</span></button><button id="pdA"><i></i><span>アクセル</span></button></div>
+</div>
+<div id="ui"></div>
+<div id="boot"><p>レースゲーム教習所</p><div><i id="bar"></i></div></div>
+<script>addEventListener('error',function(e){var b=document.getElementById('boot');if(b.className==='off')return;var p=b.querySelector('p');p.textContent=/WebGL/.test(e.message||'')?'このブラウザでは3Dの画面を表示できません。べつのブラウザ（ChromeやSafari）で開いてみてください。':'読みこめませんでした。ページを開きなおしてみてください。';p.className='er';b.querySelector('div').hidden=true},true)</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
