@@ -62,3 +62,6 @@ h2.t{font-size:clamp(20px,5.2vmin,29px);line-height:1.35;margin-bottom:8px}.td{l
 #pdD.on{background:#1e9e55;transform:scale(.94)}
 .sg.md{flex-basis:100%;max-width:280px;background:#fff;border-radius:10px;padding:4px}
 .sg.md button{color:#16211c}.sg.md button.on{color:#fff}
+/* ペダルは指の高さで強さがかわる */
+#ped.lv button::before{content:"▲ 強";position:absolute;left:0;right:0;top:8px;font:700 15px/1.2 "BIZ UDPGothic",sans-serif;color:#fff;text-shadow:0 1px 3px #000;z-index:1;pointer-events:none}
+#ped.lv button::after{content:"弱";position:absolute;left:0;right:0;bottom:36px;font:700 15px/1.2 "BIZ UDPGothic",sans-serif;color:#fff;text-shadow:0 1px 3px #000;z-index:1;pointer-events:none}
